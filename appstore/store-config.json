@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "store_id": "toastnms-appstore",
+  "name": {
+    "en_US": "ToastNMS Network AppStore",
+    "es_ES": "Tienda de Aplicaciones de Red ToastNMS"
+  },
+  "description": {
+    "en_US": "Official network management application catalog for ToastNMS.",
+    "es_ES": "Catálogo oficial de aplicaciones y herramientas de red para ToastNMS."
+  },
+  "maintainer": "ToastNMS",
+  "url": "https://github.com/kaber420/toastos"
+}
+

@@ -1,0 +1,60 @@
+name: tailscale
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TS_STATE_DIR: /var/lib/tailscale
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/tailscale
+        target: /var/lib/tailscale
+      - type: bind
+        source: /dev/net/tun
+        target: /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    entrypoint: /bin/sh -c "tailscaled --state=/var/lib/tailscale/tailscaled.state & sleep 5; tailscale web --listen 0.0.0.0:5252"
+    x-casaos:
+      ports:
+        - container: "5252"
+          description:
+            en_US: Web UI Port
+            es_ES: Puerto Panel Web
+      volumes:
+        - container: /var/lib/tailscale
+          description:
+            en_US: Tailscale state directory
+            es_ES: Directorio de estado de Tailscale
+        - container: /dev/net/tun
+          description:
+            en_US: TUN device for VPN tunnel
+            es_ES: Dispositivo TUN para el túnel VPN
+x-casaos:
+  id: toastnms.tailscale
+  architectures:
+    - amd64
+    - arm
+    - arm64
+  main: tailscale
+  category: VPN
+  title:
+    en_US: Tailscale
+    es_ES: Tailscale
+  tagline:
+    en_US: Zero-config WireGuard mesh VPN with web management
+    es_ES: Malla VPN WireGuard de configuración cero con interfaz web
+  description:
+    en_US: Tailscale connects your devices, servers and networks securely using WireGuard protocol with zero firewall configuration.
+    es_ES: Tailscale conecta tus dispositivos, servidores y redes de forma segura usando WireGuard sin requerir apertura de puertos.
+  developer: Tailscale Inc.
+  author: ToastNMS
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Tailscale/icon.svg
+  thumbnail: ""
+  port_map: "5252"
+  index: /
+  scheme: http
+

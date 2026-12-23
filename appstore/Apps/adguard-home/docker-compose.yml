@@ -1,0 +1,75 @@
+name: adguard-home
+services:
+  adguard-home:
+    image: adguard/adguardhome:latest
+    container_name: adguard-home
+    restart: unless-stopped
+    network_mode: bridge
+    ports:
+      - target: 53
+        published: "53"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 80
+        published: "8083"
+        protocol: tcp
+      - target: 3000
+        published: "3000"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/work
+        target: /opt/adguardhome/work
+      - type: bind
+        source: /DATA/AppData/$AppID/conf
+        target: /opt/adguardhome/conf
+    x-casaos:
+      ports:
+        - container: "53"
+          description:
+            en_US: DNS Service Port (TCP/UDP)
+            es_ES: Puerto de servicio DNS (TCP/UDP)
+        - container: "80"
+          description:
+            en_US: Web Dashboard Port
+            es_ES: Puerto Panel de Administración Web
+        - container: "3000"
+          description:
+            en_US: Initial Setup Wizard Port
+            es_ES: Puerto Asistente de Configuración Inicial
+      volumes:
+        - container: /opt/adguardhome/work
+          description:
+            en_US: Working data and query logs
+            es_ES: Datos operativos y registros de consultas
+        - container: /opt/adguardhome/conf
+          description:
+            en_US: Configuration file directory
+            es_ES: Directorio de archivos de configuración
+x-casaos:
+  id: toastnms.adguard-home
+  architectures:
+    - amd64
+    - arm
+    - arm64
+  main: adguard-home
+  category: DNS
+  title:
+    en_US: AdGuard Home
+    es_ES: AdGuard Home
+  tagline:
+    en_US: High-performance caching DNS server with ad and malware blocking
+    es_ES: Servidor DNS de alto rendimiento con filtrado y caché
+  description:
+    en_US: Network-wide DNS server that blocks ads, phishing and malware while accelerating DNS resolution through caching.
+    es_ES: Servidor DNS para toda la red que bloquea anuncios, phishing y malware mientras acelera la resolución DNS mediante caché.
+  developer: AdguardTeam
+  author: ToastNMS
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/AdGuardHome/icon.svg
+  thumbnail: ""
+  port_map: "8083"
+  index: /
+  scheme: http
+

@@ -1,0 +1,97 @@
+name: toast-isp
+services:
+  toast-isp:
+    image: toast-isp:latest
+    container_name: toast-isp
+    deploy:
+      resources:
+        reservations:
+          memory: 128M
+    restart: unless-stopped
+    ports:
+      - target: 8080
+        published: "8080"
+        protocol: tcp
+    environment:
+      TOAST_HTTP_ADDR: ":8080"
+      TOAST_DB_DSN: postgres://toast:toast_isp_pass@toast-isp-postgres:5432/toast_isp?sslmode=disable
+      TOAST_ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      TOAST_COOKIE_INSECURE: "true"
+      TOAST_TRUSTED_PROXIES: "172.16.0.0/12,10.0.0.0/8,127.0.0.1/32"
+      TOAST_METRICS_RETENTION_MONTHS: "12"
+    networks:
+      - toast-isp-network
+    depends_on:
+      toast-isp-postgres:
+        condition: service_healthy
+    x-casaos:
+      ports:
+        - container: "8080"
+          description:
+            en_US: WebUI & API HTTP Port
+            es_ES: Puerto WebUI y API HTTP
+      envs:
+        - container: TOAST_ENCRYPTION_KEY
+          description:
+            en_US: 64-hex AES-256-GCM encryption key (change in production)
+            es_ES: Clave AES-256-GCM de 64 hex (cambiar en producción)
+        - container: TOAST_COOKIE_INSECURE
+          description:
+            en_US: Set to false when behind HTTPS reverse proxy (Caddy/Nginx)
+            es_ES: Poner en false detrás de proxy HTTPS (Caddy/Nginx)
+        - container: TOAST_TRUSTED_PROXIES
+          description:
+            en_US: Trusted reverse proxy CIDRs separated by commas
+            es_ES: Subredes CIDR de proxies confiables separadas por comas
+  toast-isp-postgres:
+    container_name: toast-isp-postgres
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: toast
+      POSTGRES_PASSWORD: toast_isp_pass
+      POSTGRES_DB: toast_isp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/postgres-data
+        target: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toast -d toast_isp"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - toast-isp-network
+    x-casaos:
+      volumes:
+        - container: /var/lib/postgresql/data
+          description:
+            en_US: PostgreSQL Data Directory
+            es_ES: Directorio de Datos PostgreSQL
+networks:
+  toast-isp-network:
+    driver: bridge
+x-casaos:
+  id: toastnms.toast-isp
+  architectures:
+    - amd64
+    - arm64
+  main: toast-isp
+  category: Networking
+  developer: ToastNMS
+  author: ToastNMS
+  title:
+    en_US: Toast ISP
+    es_ES: Toast ISP (Control WISP)
+  tagline:
+    en_US: WISP control plane for MikroTik routers, Ubiquiti APs, billing and live SSE telemetry
+    es_ES: Control WISP para routers MikroTik, APs Ubiquiti, cobros y telemetría SSE en vivo
+  description:
+    en_US: Control plane and real-time monitoring for ISPs with MikroTik RouterOS, Ubiquiti AirOS, automated service suspension/reconnection and embedded web UI.
+    es_ES: Sistema de control y monitoreo en tiempo real para ISPs con MikroTik RouterOS, Ubiquiti AirOS, cortes/reconexiones automáticas y panel web embebido.
+  icon: ""
+  thumbnail: ""
+  port_map: "8080"
+  index: /
+  scheme: http
+

@@ -1,0 +1,13 @@
+{
+  "max_items": 8,
+  "min_rating": 5,
+  "items": [
+    { "appid": "uptime-kuma", "rating": 5, "recommend": true, "badge": "Recomendada", "summary": "" },
+    { "appid": "adguard-home", "rating": 5, "recommend": true, "badge": "", "summary": "" },
+    { "appid": "grafana", "rating": 5, "recommend": true, "badge": "", "summary": "" },
+    { "appid": "wg-easy", "rating": 5, "recommend": true, "badge": "", "summary": "" },
+    { "appid": "unifi-network-application", "rating": 5, "recommend": true, "badge": "", "summary": "" },
+    { "appid": "semaphore", "rating": 5, "recommend": true, "badge": "", "summary": "" },
+    { "appid": "ztnet", "rating": 5, "recommend": true, "badge": "", "summary": "" }
+  ]
+}

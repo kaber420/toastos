@@ -1,0 +1,74 @@
+name: pihole
+services:
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      TZ: Etc/UTC
+      WEBPASSWORD: admin
+      FTLCONF_LOCAL_IPV4: 0.0.0.0
+    ports:
+      - target: 53
+        published: "53"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 80
+        published: "8084"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/etc-pihole
+        target: /etc/pihole
+      - type: bind
+        source: /DATA/AppData/$AppID/etc-dnsmasq.d
+        target: /etc/dnsmasq.d
+    cap_add:
+      - NET_ADMIN
+    x-casaos:
+      ports:
+        - container: "53"
+          description:
+            en_US: DNS Service Port (TCP/UDP)
+            es_ES: Puerto Servicio DNS (TCP/UDP)
+        - container: "80"
+          description:
+            en_US: Web Dashboard Port
+            es_ES: Puerto Panel Web de Administración
+      volumes:
+        - container: /etc/pihole
+          description:
+            en_US: Pi-hole configuration and gravity database
+            es_ES: Configuración de Pi-hole y base de datos gravity
+        - container: /etc/dnsmasq.d
+          description:
+            en_US: Dnsmasq extra configuration rules
+            es_ES: Reglas adicionales de configuración dnsmasq
+x-casaos:
+  id: toastnms.pihole
+  architectures:
+    - amd64
+    - arm
+    - arm64
+  main: pihole
+  category: DNS
+  title:
+    en_US: Pi-hole
+    es_ES: Pi-hole
+  tagline:
+    en_US: Network-wide DNS sinkhole and local caching resolver
+    es_ES: Servidor DNS sumidero y resolución con caché local para red
+  description:
+    en_US: Pi-hole acts as a DNS sinkhole that protects your devices from unwanted content and speeds up network response through local DNS caching.
+    es_ES: Pi-hole actúa como sumidero DNS protegiendo la red de contenido no deseado y acelerando la navegación mediante resolución y caché local.
+  developer: Pi-hole LLC
+  author: ToastNMS
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Pihole/icon.svg
+  thumbnail: ""
+  port_map: "8084"
+  index: /admin/
+  scheme: http
+

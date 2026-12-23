@@ -1,0 +1,53 @@
+name: uptimekuma
+services:
+  uptimekuma:
+    image: louislam/uptime-kuma:2
+    deploy:
+      resources:
+        reservations:
+          memory: "128M"
+    network_mode: bridge
+    ports:
+      - target: 3001
+        published: "3001"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/app/data
+        target: /app/data
+    x-casaos:
+      ports:
+        - container: "3001"
+          description:
+            en_US: WebUI Port
+            es_ES: Puerto Panel Web
+      volumes:
+        - container: /app/data
+          description:
+            en_US: Uptime Kuma data directory
+            es_ES: Directorio de datos de Uptime Kuma
+x-casaos:
+  id: toastnms.uptime-kuma
+  architectures:
+    - amd64
+    - arm
+    - arm64
+  main: uptimekuma
+  category: Monitoreo
+  title:
+    en_US: Uptime Kuma
+    es_ES: Uptime Kuma
+  tagline:
+    en_US: Self-hosted monitoring tool for ping, HTTP, and DNS
+    es_ES: Monitor de disponibilidad para servicios, ping, HTTP y DNS
+  description:
+    en_US: Uptime Kuma is an easy-to-use self-hosted monitoring tool to track uptime with status pages and notifications.
+    es_ES: Uptime Kuma es un monitor de estado auto-hospedado para verificar la disponibilidad de equipos, servidores y servicios con alertas inmediatas.
+  developer: Louis Lam
+  author: ToastNMS
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/UptimeKuma/icon.svg
+  thumbnail: ""
+  port_map: "3001"
+  index: /
+  scheme: http

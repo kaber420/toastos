@@ -1,0 +1,41 @@
+name: openspeedtest
+services:
+  openspeedtest:
+    image: openspeedtest/latest:latest
+    container_name: openspeedtest
+    restart: unless-stopped
+    ports:
+      - target: 3000
+        published: "3002"
+        protocol: tcp
+    x-casaos:
+      ports:
+        - container: "3000"
+          description:
+            en_US: HTML5 Speedtest Web Port
+            es_ES: Puerto Web Speedtest HTML5
+x-casaos:
+  id: toastnms.openspeedtest
+  architectures:
+    - amd64
+    - arm
+    - arm64
+  main: openspeedtest
+  category: Monitoreo
+  title:
+    en_US: OpenSpeedTest
+    es_ES: OpenSpeedTest
+  tagline:
+    en_US: Pure HTML5 Network Speed Test Server
+    es_ES: Servidor de test de velocidad de red HTML5 local
+  description:
+    en_US: Run local network bandwidth and latency tests without client application installation directly in the browser.
+    es_ES: Ejecuta pruebas de ancho de banda y latencia en tu red local directamente desde el navegador web sin aplicaciones adicionales.
+  developer: OpenSpeedTest.com
+  author: ToastNMS
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/OpenSpeedTest/icon.svg
+  thumbnail: ""
+  port_map: "3002"
+  index: /
+  scheme: http
+

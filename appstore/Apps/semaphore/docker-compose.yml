@@ -1,0 +1,65 @@
+name: semaphore
+services:
+  semaphore:
+    image: semaphoreui/semaphore:latest
+    container_name: semaphore
+    restart: unless-stopped
+    ports:
+      - target: 3000
+        published: "3005"
+        protocol: tcp
+    environment:
+      - SEMAPHORE_DB_DIALECT=bolt
+      - SEMAPHORE_ADMIN=admin
+      - SEMAPHORE_ADMIN_NAME=Admin
+      - SEMAPHORE_ADMIN_EMAIL=admin@toastnms.local
+      - SEMAPHORE_ADMIN_PASSWORD=toastnms
+      - TZ=UTC
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/semaphore
+      - type: bind
+        source: /DATA/AppData/$AppID/playbooks
+        target: /playbooks
+    x-casaos:
+      ports:
+        - container: "3000"
+          description:
+            en_US: Semaphore Ansible Web UI
+            es_ES: Panel Web de Semaphore Ansible
+      volumes:
+        - container: /var/lib/semaphore
+          description:
+            en_US: Database and configuration storage
+            es_ES: Base de datos y configuración
+        - container: /playbooks
+          description:
+            en_US: Local Ansible playbooks directory
+            es_ES: Directorio local para playbooks de Ansible
+
+x-casaos:
+  id: toastnms.semaphore
+  architectures:
+    - amd64
+    - arm64
+    - arm
+  main: semaphore
+  category: Automatización
+  developer: Semaphore UI
+  author: ToastNMS
+  title:
+    en_US: Ansible Semaphore
+    es_ES: Ansible Semaphore
+  tagline:
+    en_US: Modern UI for Ansible orchestration and automated network playbooks
+    es_ES: Interfaz web moderna para ejecutar y programar playbooks de Ansible
+  description:
+    en_US: Semaphore is a modern web UI for Ansible, allowing you to easily run and schedule playbooks, manage inventories, and track automation tasks.
+    es_ES: Semaphore UI es un panel web ligero para ejecutar y programar automatizaciones con Ansible, gestionar inventarios de red y auditar ejecuciones.
+  icon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/semaphore.png
+  thumbnail: ""
+  port_map: "3005"
+  index: /
+  scheme: http
+

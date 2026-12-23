@@ -1,0 +1,95 @@
+name: ztnet
+services:
+  ztnet:
+    image: sinamics/ztnet:0.7.18
+    container_name: ztnet
+    deploy:
+      resources:
+        reservations:
+          memory: 256M
+    restart: unless-stopped
+    working_dir: /app
+    ports:
+      - target: 3000
+        published: "3050"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/lib/zerotier-one
+        target: /var/lib/zerotier-one
+    environment:
+      ZT_ADDR: http://172.17.0.1:9993
+      POSTGRES_HOST: ztnet-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ztnet
+      POSTGRES_PASSWORD: ztnet_omniwisp_secure_pass
+      POSTGRES_DB: ztnet
+      NEXTAUTH_URL: http://0.0.0.0:3050
+      NEXTAUTH_SECRET: ztnet_omniwisp_secret_key_8921
+      NEXTAUTH_URL_INTERNAL: http://ztnet:3000
+    networks:
+      - ztnet-network
+    depends_on:
+      - ztnet-postgres
+    x-casaos:
+      ports:
+        - container: "3000"
+          description:
+            en_US: WebUI HTTP Port
+            es_ES: Puerto WebUI ZTNet
+      volumes:
+        - container: /var/lib/zerotier-one
+          description:
+            en_US: ZeroTier One Directory
+            es_ES: Directorio de ZeroTier One
+  ztnet-postgres:
+    container_name: ztnet-postgres
+    image: postgres:15.2-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ztnet
+      POSTGRES_PASSWORD: ztnet_omniwisp_secure_pass
+      POSTGRES_DB: ztnet
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/postgres-data
+        target: /var/lib/postgresql/data
+    networks:
+      - ztnet-network
+    x-casaos:
+      volumes:
+        - container: /var/lib/postgresql/data
+          description:
+            en_US: PostgreSQL Data Directory
+            es_ES: Directorio de Datos PostgreSQL
+networks:
+  ztnet-network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.31.255.0/29
+x-casaos:
+  id: toastnms.ztnet
+  architectures:
+    - amd64
+    - arm64
+  main: ztnet
+  category: VPN
+  developer: sinamics
+  author: ToastNMS
+  title:
+    en_US: ZTNet (ZeroTier Controller)
+    es_ES: ZTNet (Controlador ZeroTier Web)
+  tagline:
+    en_US: Self-hosted ZeroTier network controller with web UI for centralized management
+    es_ES: Controlador y panel web para gestión centralizada de redes ZeroTier
+  description:
+    en_US: ZTNET is a powerful ZeroTier network management tool that simplifies network configuration and member management through an intuitive Web interface.
+    es_ES: ZTNET es una herramienta gráfica para administrar redes ZeroTier, nodos y miembros a través de una interfaz Web intuitiva en tu SBC.
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Ztnet/icon.svg
+  thumbnail: ""
+  port_map: "3050"
+  index: /
+  scheme: http
+

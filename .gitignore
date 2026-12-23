@@ -1,0 +1,12 @@
+# ToastNMS - Repositorio Paraguas de Especificaciones y Herramientas
+
+# Forks de código fuente (repositorios independientes en GitHub)
+src/
+upstream/
+
+# Temporales y cachés
+dist/
+*.tmp
+*.log
+.DS_Store
+

@@ -1,0 +1,24 @@
+[
+  {
+    "appid": "unifi-network-application"
+  },
+  {
+    "appid": "adguard-home"
+  },
+  {
+    "appid": "uptime-kuma"
+  },
+  {
+    "appid": "wg-easy"
+  },
+  {
+    "appid": "grafana"
+  },
+  {
+    "appid": "semaphore"
+  },
+  {
+    "appid": "ztnet"
+  }
+]
+

@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "toastos-0.0.1-dev.2",
+      "title": "ToastOS 0.0.1-dev.2",
+      "summary": "Actualizador nativo con firma Ed25519, ventana min_version y rollback automático.",
+      "url": "",
+      "date": "2026-12-21",
+      "tag": "release",
+      "pinned": true
+    },
+    {
+      "id": "toastos-news-native",
+      "title": "Feed de noticias nativo",
+      "summary": "Las novedades ahora se sirven desde /v1/sys/news sin enviar telemetría externa.",
+      "url": "",
+      "date": "2026-12-21",
+      "tag": "info",
+      "pinned": false
+    }
+  ]
+}

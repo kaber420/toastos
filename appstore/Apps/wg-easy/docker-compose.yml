@@ -1,0 +1,68 @@
+name: wg-easy
+services:
+  wg-easy:
+    image: ghcr.io/wg-easy/wg-easy:15
+    restart: unless-stopped
+    network_mode: bridge
+    container_name: wg-easy
+    environment:
+      PASSWORD: 'admin'
+      WG_PORT: '51820'
+      WG_DEFAULT_DNS: '1.1.1.1'
+    ports:
+      - target: 51820
+        published: "51820"
+        protocol: udp
+      - target: 51821
+        published: "51821"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/wireguard
+        target: /etc/wireguard
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    x-casaos:
+      ports:
+        - container: "51820"
+          description:
+            en_US: WireGuard VPN UDP Port
+            es_ES: Puerto UDP WireGuard VPN
+        - container: "51821"
+          description:
+            en_US: Web UI HTTP Port
+            es_ES: Puerto HTTP Panel Web
+      volumes:
+        - container: /etc/wireguard
+          description:
+            en_US: WireGuard configuration and keys
+            es_ES: Configuración y llaves WireGuard
+x-casaos:
+  id: toastnms.wg-easy
+  architectures:
+    - amd64
+    - arm
+    - arm64
+  main: wg-easy
+  category: VPN
+  title:
+    en_US: WireGuard Easy
+    es_ES: WireGuard Easy
+  tagline:
+    en_US: Fast and simple WireGuard VPN with Web UI
+    es_ES: VPN WireGuard rápida y sencilla con interfaz web
+  description:
+    en_US: The easiest way to install and manage WireGuard VPN on your ToastNMS node. Provides a modern web UI to generate client profiles and QR codes.
+    es_ES: La forma más sencilla de instalar y administrar VPN WireGuard en tu nodo ToastNMS. Incluye interfaz web para generar perfiles y códigos QR.
+  developer: wg-easy
+  author: ToastNMS
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/WireGuardEasy/icon.svg
+  thumbnail: ""
+  port_map: "51821"
+  index: /
+  scheme: http
+

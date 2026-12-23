@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "VPN",
+    "font": "vpn",
+    "description": "Servicios de túneles y redes privadas virtuales"
+  },
+  {
+    "id": 2,
+    "name": "DNS",
+    "font": "dns",
+    "description": "Servidores DNS con filtrado, bloqueo y caché"
+  },
+  {
+    "id": 3,
+    "name": "Monitoreo",
+    "font": "speedometer",
+    "description": "Monitoreo de estado, disponibilidad y pruebas de velocidad"
+  },
+  {
+    "id": 4,
+    "name": "Networking",
+    "font": "lan",
+    "description": "Controladores de red, APs y administración de equipos"
+  },
+  {
+    "id": 5,
+    "name": "Automatización",
+    "font": "cog",
+    "description": "Orquestación y playbooks de configuración para redes"
+  },
+  {
+    "id": 6,
+    "name": "Developer",
+    "font": "code-greater-than-or-equal",
+    "description": "Herramientas de desarrollo, métricas y telemetría"
+  }
+]
