@@ -212,6 +212,9 @@ EOF
 
   if [[ -f "$ROOT_DIR/scripts/install.sh" ]]; then
     install -m 0755 "$ROOT_DIR/scripts/install.sh" "$RELEASE_DIR/install.sh"
+    if [[ -n "$EMBED_PUBKEY_HEX" ]]; then
+      sed -i "s|^EMBEDDED_PUBKEY_HEX=\"\"|EMBEDDED_PUBKEY_HEX=\"${EMBED_PUBKEY_HEX}\"|" "$RELEASE_DIR/install.sh"
+    fi
   fi
   if [[ -f "$ROOT_DIR/news.json" ]]; then
     cp -f "$ROOT_DIR/news.json" "$RELEASE_DIR/news.json"
