@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 kaber420
 set -euo pipefail
 
 if [ "${EUID}" -ne 0 ]; then
