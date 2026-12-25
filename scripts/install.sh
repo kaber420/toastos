@@ -6,6 +6,7 @@ trap '' HUP
 
 # Puede ser inyectada por scripts/build.sh --release --pubkey-file <archivo>
 EMBEDDED_PUBKEY_HEX=""
+DEFAULT_BASE_URL="https://github.com/kaber420/toastos/releases/latest/download"
 
 LOCAL_TARBALL=""
 BASE_URL="${TOASTOS_BASE_URL:-}"
@@ -529,9 +530,7 @@ if [[ -n "$LOCAL_TARBALL" && -n "$BASE_URL" ]]; then
 fi
 
 if [[ -z "$LOCAL_TARBALL" && -z "$BASE_URL" ]]; then
-  ui_fail "Debes indicar --local <tar.gz> o --base-url <url> (o TOASTOS_BASE_URL)."
-  usage >&2
-  exit 1
+  BASE_URL="$DEFAULT_BASE_URL"
 fi
 
 if [[ ! "$HTTP_PORT" =~ ^[0-9]+$ ]] || (( HTTP_PORT < 1 || HTTP_PORT > 65535 )); then

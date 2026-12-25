@@ -221,6 +221,9 @@ EOF
   if [[ -f "$ROOT_DIR/news.json" ]]; then
     cp -f "$ROOT_DIR/news.json" "$RELEASE_DIR/news.json"
   fi
+  if [[ -f "$ROOT_DIR/recommended-apps.json" ]]; then
+    cp -f "$ROOT_DIR/recommended-apps.json" "$RELEASE_DIR/recommended-apps.json"
+  fi
 
   (cd "$RELEASE_DIR" && sha256sum "toastos-${VERSION}-linux-"*.tar.gz > SHA256SUMS)
 
