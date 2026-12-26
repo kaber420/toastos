@@ -3,7 +3,19 @@
 # Copyright (C) 2026 kaber420
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TOASTOS_DIR="$(cd -P "$SCRIPT_DIR/.." && pwd)"
+if [[ -d "$TOASTOS_DIR/src/core-service" ]]; then
+  ROOT_DIR="$TOASTOS_DIR"
+elif [[ -d "$TOASTOS_DIR/../core-service" ]]; then
+  ROOT_DIR="$(cd -P "$TOASTOS_DIR/../.." && pwd)"
+else
+  ROOT_DIR="$TOASTOS_DIR"
+fi
+if [[ -f "$ROOT_DIR/.deploy.env" ]]; then
+  # shellcheck disable=SC1091
+  source "$ROOT_DIR/.deploy.env"
+fi
 BUILD_DIR="${BUILD_DIR:-/tmp/toastnms-build-arm64}"
 SBC_HOST="${SBC_HOST:-192.168.1.100}"
 SBC_USER="${SBC_USER:-root}"

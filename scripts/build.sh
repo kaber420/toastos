@@ -3,7 +3,15 @@
 # Copyright (C) 2026 kaber420
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TOASTOS_DIR="$(cd -P "$SCRIPT_DIR/.." && pwd)"
+if [[ -d "$TOASTOS_DIR/src/core-service" ]]; then
+  ROOT_DIR="$TOASTOS_DIR"
+elif [[ -d "$TOASTOS_DIR/../core-service" ]]; then
+  ROOT_DIR="$(cd -P "$TOASTOS_DIR/../.." && pwd)"
+else
+  ROOT_DIR="$TOASTOS_DIR"
+fi
 ARCH="arm64"
 VERSION="0.0.1-dev.1"
 MIN_VERSION=""
@@ -140,7 +148,7 @@ build_go() {
   (cd "$ROOT_DIR/$dir" && CGO_ENABLED=0 GOOS=linux GOARCH="$goarch" go build -trimpath -ldflags="$ldflags" -o "$out_dir/bin/$out" "$pkg")
 }
 
-GIT_COMMIT="$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+GIT_COMMIT="$(git -C "$TOASTOS_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 BUILT_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
 for target_arch in "${ARCHS[@]}"; do
@@ -212,17 +220,17 @@ if [[ "$MAKE_RELEASE" = true ]]; then
 {"data":{"version":"${VERSION}","min_version":"${MIN_VERSION}","change_log":"ToastOS ${VERSION} (dev build)"}}
 EOF
 
-  if [[ -f "$ROOT_DIR/scripts/install.sh" ]]; then
-    install -m 0755 "$ROOT_DIR/scripts/install.sh" "$RELEASE_DIR/install.sh"
+  if [[ -f "$TOASTOS_DIR/scripts/install.sh" ]]; then
+    install -m 0755 "$TOASTOS_DIR/scripts/install.sh" "$RELEASE_DIR/install.sh"
     if [[ -n "$EMBED_PUBKEY_HEX" ]]; then
       sed -i "s|^EMBEDDED_PUBKEY_HEX=\"\"|EMBEDDED_PUBKEY_HEX=\"${EMBED_PUBKEY_HEX}\"|" "$RELEASE_DIR/install.sh"
     fi
   fi
-  if [[ -f "$ROOT_DIR/news.json" ]]; then
-    cp -f "$ROOT_DIR/news.json" "$RELEASE_DIR/news.json"
+  if [[ -f "$TOASTOS_DIR/news.json" ]]; then
+    cp -f "$TOASTOS_DIR/news.json" "$RELEASE_DIR/news.json"
   fi
-  if [[ -f "$ROOT_DIR/recommended-apps.json" ]]; then
-    cp -f "$ROOT_DIR/recommended-apps.json" "$RELEASE_DIR/recommended-apps.json"
+  if [[ -f "$TOASTOS_DIR/recommended-apps.json" ]]; then
+    cp -f "$TOASTOS_DIR/recommended-apps.json" "$RELEASE_DIR/recommended-apps.json"
   fi
 
   (cd "$RELEASE_DIR" && sha256sum "toastos-${VERSION}-linux-"*.tar.gz > SHA256SUMS)

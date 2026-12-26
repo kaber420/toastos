@@ -3,7 +3,20 @@
 # Copyright (C) 2026 kaber420
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TOASTOS_DIR="$(cd -P "$SCRIPT_DIR/.." && pwd)"
+if [[ -d "$TOASTOS_DIR/src/core-service" ]]; then
+  ROOT_DIR="$TOASTOS_DIR"
+elif [[ -d "$TOASTOS_DIR/../core-service" ]]; then
+  ROOT_DIR="$(cd -P "$TOASTOS_DIR/../.." && pwd)"
+else
+  ROOT_DIR="$TOASTOS_DIR"
+fi
+if [[ -f "$ROOT_DIR/.deploy.env" ]]; then
+  # shellcheck disable=SC1091
+  source "$ROOT_DIR/.deploy.env"
+fi
+DEFAULT_SBC_HOST="${SBC_HOST:-192.168.1.100}"
 
 serve_usage() {
   cat <<'EOF'
@@ -136,7 +149,7 @@ WITH_NM=false
 AUTO_YES=false
 
 usage() {
-  cat <<'EOF'
+  cat <<EOF
 Uso: ./scripts/deploy.sh [opciones]
      ./scripts/deploy.sh serve [--port 8080] [--bind 0.0.0.0] [--dir dist/release]
 
@@ -146,7 +159,7 @@ En actualizaciones permite elegir despliegue completo, solo UI o componentes esp
 NetworkManager y límites de logs se aplican automáticamente si faltan (en despliegue completo).
 
 Opciones:
-  --host <ip>          IP o hostname de la SBC (por defecto: 192.168.1.100)
+  --host <ip>          IP o hostname de la SBC (por defecto: ${DEFAULT_SBC_HOST})
   --user <usuario>     Usuario SSH (por defecto: root)
   --dist <dir>         Directorio de artefactos (por defecto: dist/arm64)
   --admin <usuario>    Usuario Linux a agregar a toastadmin,toastssh
@@ -435,8 +448,8 @@ prompt_yn() {
 if [[ "$AUTO_YES" = false ]] && [[ -t 0 ]] && [[ -z "$HOST" || -z "$SSH_USER" ]]; then
   while true; do
     if [[ -z "$HOST" ]]; then
-      read -r -p "IP de la SBC (Enter = 192.168.1.100): " HOST
-      HOST="${HOST:-192.168.1.100}"
+      read -r -p "IP de la SBC (Enter = ${DEFAULT_SBC_HOST}): " HOST
+      HOST="${HOST:-${DEFAULT_SBC_HOST}}"
     fi
     while [[ -z "$SSH_USER" ]]; do
       read -r -p "Usuario SSH (Enter = root): " input_user
@@ -460,7 +473,7 @@ if [[ "$AUTO_YES" = false ]] && [[ -t 0 ]] && [[ -z "$HOST" || -z "$SSH_USER" ]]
   done
 fi
 
-HOST="${HOST:-192.168.1.100}"
+HOST="${HOST:-${DEFAULT_SBC_HOST}}"
 SSH_USER="${SSH_USER:-root}"
 SSH_TARGET="${SSH_USER}@${HOST}"
 
@@ -874,12 +887,12 @@ fi
 
 echo "==> [6/7] Configuración de sistema (logs / NetworkManager)..."
 if [[ "$RUN_LOG_LIMITS" = true ]]; then
-  rssh 'bash -s' < "$ROOT_DIR/scripts/setup-log-limits.sh"
+  rssh 'bash -s' < "$SCRIPT_DIR/setup-log-limits.sh"
 else
   echo "  -> setup-log-limits: omitido (ya configurado o --skip-log-limits)"
 fi
 if [[ "$RUN_NM" = true ]]; then
-  rssh 'bash -s' < "$ROOT_DIR/scripts/setup-networkmanager.sh"
+  rssh 'bash -s' < "$SCRIPT_DIR/setup-networkmanager.sh"
 else
   echo "  -> setup-networkmanager: omitido (ya activo o --skip-nm)"
 fi
