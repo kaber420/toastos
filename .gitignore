@@ -10,3 +10,8 @@ dist/
 *.log
 .DS_Store
 
+# Configuración local y llaves privadas
+.deploy.env
+*.key
+*.pem
+
