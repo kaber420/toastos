@@ -20,6 +20,7 @@ PUBKEY_FILE=""
 OUT_DIR=""
 SKIP_UI=false
 MAKE_RELEASE=false
+GATEWAY_IMPL="toast"
 
 usage() {
   cat <<'EOF'
@@ -34,6 +35,7 @@ Opciones:
   --sign-key <archivo>  Llave privada Ed25519 para firmar version.json y SHA256SUMS
   --pubkey-file <arch>  Llave pública Ed25519 a embeber en toast-updater
   --release             Generar tar.gz, SHA256SUMS, version.json e install.sh en dist/release/
+  --gateway <impl>      Implementación de gateway: legacy o toast (por defecto: legacy)
   --skip-ui             Omitir compilación de src/ui (conserva www/ si ya existe)
   --out <dir>           Directorio de salida (solo válido con una sola arquitectura)
   -h, --help            Mostrar esta ayuda
@@ -71,6 +73,11 @@ while [[ $# -gt 0 ]]; do
       MAKE_RELEASE=true
       shift
       ;;
+    --gateway)
+      [[ $# -ge 2 ]] || { echo "Error: --gateway requiere legacy o toast" >&2; exit 1; }
+      GATEWAY_IMPL="$2"
+      shift 2
+      ;;
     --skip-ui)
       SKIP_UI=true
       shift
@@ -107,6 +114,25 @@ if [[ "$ARCH" = "all" && -n "$OUT_DIR" ]]; then
   exit 1
 fi
 
+case "$GATEWAY_IMPL" in
+  legacy)
+    GATEWAY_DIR="upstream/CasaOS-Gateway"
+    GATEWAY_PKG="."
+    GATEWAY_SERVICE_SRC="$ROOT_DIR/upstream/CasaOS-Gateway/build/sysroot/usr/lib/systemd/system/casaos-gateway.service"
+    GATEWAY_CONF_SRC="$ROOT_DIR/upstream/CasaOS-Gateway/build/sysroot/etc/casaos/gateway.ini.sample"
+    ;;
+  toast)
+    GATEWAY_DIR="src/gateway"
+    GATEWAY_PKG="./cmd/toast-gateway"
+    GATEWAY_SERVICE_SRC="$ROOT_DIR/src/gateway/build/sysroot/usr/lib/systemd/system/casaos-gateway.service"
+    GATEWAY_CONF_SRC="$ROOT_DIR/src/gateway/build/sysroot/etc/casaos/gateway.ini.sample"
+    ;;
+  *)
+    echo "Error: gateway desconocido '$GATEWAY_IMPL'. Usa legacy o toast." >&2
+    exit 1
+    ;;
+esac
+
 MIN_VERSION="${MIN_VERSION:-$VERSION}"
 EMBED_PUBKEY_HEX=""
 if [[ -n "$PUBKEY_FILE" ]]; then
@@ -138,6 +164,8 @@ build_go() {
   local ldflags="-s -w"
   if [[ "$out" = "casaos" ]]; then
     ldflags="-s -w -X github.com/IceWhaleTech/CasaOS/common.VERSION=$VERSION"
+  elif [[ "$out" = "casaos-gateway" && "$GATEWAY_IMPL" = "toast" ]]; then
+    ldflags="-s -w -X main.Version=$VERSION -X main.Commit=$GIT_COMMIT -X main.Date=$BUILT_AT"
   elif [[ "$out" = "toast-updater" ]]; then
     ldflags="-s -w -X github.com/IceWhaleTech/CasaOS/common.VERSION=$VERSION"
     if [[ -n "$EMBED_PUBKEY_HEX" ]]; then
@@ -155,8 +183,8 @@ for target_arch in "${ARCHS[@]}"; do
   target_out="${OUT_DIR:-$ROOT_DIR/dist/$target_arch}"
   mkdir -p "$target_out/bin" "$target_out/systemd" "$target_out/etc/casaos" "$target_out/etc/pam.d" "$target_out/shell"
 
-  echo "==> [2/4] Compilando binarios Go (linux/$target_arch, CGO_ENABLED=0, version=$VERSION)..."
-  build_go "$target_arch" "$target_out" "upstream/CasaOS-Gateway"    "."                        "casaos-gateway"
+  echo "==> [2/4] Compilando binarios Go (linux/$target_arch, CGO_ENABLED=0, version=$VERSION, gateway=$GATEWAY_IMPL)..."
+  build_go "$target_arch" "$target_out" "$GATEWAY_DIR"               "$GATEWAY_PKG"             "casaos-gateway"
   build_go "$target_arch" "$target_out" "upstream/CasaOS-MessageBus" "."                        "casaos-message-bus"
   build_go "$target_arch" "$target_out" "src/user-service"           "./cmd/toast-authd"        "toast-authd"
   build_go "$target_arch" "$target_out" "src/user-service"           "./cmd/toast-user-service" "casaos-user-service"
@@ -172,7 +200,7 @@ for target_arch in "${ARCHS[@]}"; do
 
   echo "==> [3/4] Empaquetando unidades systemd, configs y scripts ($target_arch)..."
   cp -f \
-    "$ROOT_DIR/upstream/CasaOS-Gateway/build/sysroot/usr/lib/systemd/system/casaos-gateway.service" \
+    "$GATEWAY_SERVICE_SRC" \
     "$ROOT_DIR/upstream/CasaOS-MessageBus/build/sysroot/usr/lib/systemd/system/casaos-message-bus.service" \
     "$ROOT_DIR/src/user-service/build/sysroot/usr/lib/systemd/system/toast-authd.service" \
     "$ROOT_DIR/src/user-service/build/sysroot/usr/lib/systemd/system/casaos-user-service.service" \
@@ -181,7 +209,7 @@ for target_arch in "${ARCHS[@]}"; do
     "$ROOT_DIR/src/local-storage/build/sysroot/usr/lib/systemd/system/casaos-local-storage.service" \
     "$target_out/systemd/"
 
-  cp -f "$ROOT_DIR/upstream/CasaOS-Gateway/build/sysroot/etc/casaos/gateway.ini.sample"             "$target_out/etc/casaos/gateway.ini"
+  cp -f "$GATEWAY_CONF_SRC"                                                                         "$target_out/etc/casaos/gateway.ini"
   cp -f "$ROOT_DIR/upstream/CasaOS-MessageBus/build/sysroot/etc/casaos/message-bus.conf.sample"    "$target_out/etc/casaos/message-bus.conf"
   cp -f "$ROOT_DIR/src/user-service/build/sysroot/etc/casaos/user-service.conf.sample"             "$target_out/etc/casaos/user-service.conf"
   cp -f "$ROOT_DIR/src/core-service/build/sysroot/etc/casaos/casaos.conf.sample"                   "$target_out/etc/casaos/casaos.conf"
@@ -196,6 +224,7 @@ for target_arch in "${ARCHS[@]}"; do
     echo "built_at=$BUILT_AT"
     echo "git_commit=$GIT_COMMIT"
     echo "version=$VERSION"
+    echo "gateway_impl=$GATEWAY_IMPL"
     echo "arch=linux/$target_arch"
     (cd "$target_out/bin" && sha256sum *)
   } > "$target_out/manifest.txt"
